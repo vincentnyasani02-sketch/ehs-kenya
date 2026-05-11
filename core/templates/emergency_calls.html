@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Emergency Calls{% endblock %}
+{% block page_title %}Emergency Calls{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('emergency.add_emergency_call') }}" class="btn-ehs btn-danger-ehs">
+  <i class="bi bi-telephone-plus-fill"></i> Log Emergency
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-telephone-fill me-2" style="color:var(--red)"></i>All Emergency Calls — {{ calls|length }}</span>
+  </div>
+  <div class="table-responsive-ehs">
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Caller</th><th>Phone</th><th>County</th><th>Description</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in calls %}
+      <tr>
+        <td><a href="{{ url_for('emergency.view_emergency', eid=c.Emergency_ID) }}" style="color:var(--accent);font-weight:700;text-decoration:none">{{ c.Emergency_ID }}</a></td>
+        <td style="color:var(--white);font-weight:500">{{ c.Caller_name }}</td>
+        <td>{{ c.Caller_number }}</td>
+        <td style="color:var(--accent2)">{{ c.LocationName or '—' }}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.Brief_description or '' }}</td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ c.Calltime.strftime('%d %b %Y %H:%M') if c.Calltime else '—' }}</td>
+        <td>
+          <span class="ehs-badge {% if c.DispatchStatus=='Dispatched' %}badge-dispatched{% else %}badge-pending{% endif %}">{{ c.DispatchStatus }}</span>
+        </td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{{ url_for('emergency.edit_emergency', eid=c.Emergency_ID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('emergency.delete_emergency', eid=c.Emergency_ID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Delete this emergency call?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No emergency calls recorded</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Pilot — {{ pilot.PilotFirstName }} {{ pilot.PilotLastName }}{% endblock %}
+{% block page_title %}Pilot Detail{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('fleet.edit_pilot', pid=pilot.PilotID) }}" class="btn-ehs btn-ghost-ehs">
+  <i class="bi bi-pencil"></i> Edit Pilot
+</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-person-badge-fill me-2" style="color:var(--accent2)"></i>{{ pilot.PilotFirstName }} {{ pilot.PilotLastName }}</span></div>
+      <div class="ehs-card-body">
+        <table style="width:100%;font-size:13px">
+          {% for label, val in [('Pilot ID', pilot.PilotID), ('ID Number', pilot.ID_Number), ('Contact', pilot.Contact), ('Email', pilot.Email), ('Agency', pilot.AgencyName), ('Assigned Heli', (pilot.HelicopterBrand or '') ~ ' ' ~ (pilot.HelicopterModel or ''))] %}
+          <tr><td style="color:var(--muted);padding:8px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;width:40%">{{ label }}</td><td style="color:var(--white);font-weight:500">{{ val|trim or '—' }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="ehs-card">
+      <div class="ehs-card-header">
+        <span class="ehs-card-title"><i class="bi bi-award me-2" style="color:var(--amber)"></i>Qualifications — {{ qualifications|length }}</span>
+      </div>
+      <div class="ehs-card-body">
+        <table class="ehs-table" style="margin-bottom:16px">
+          <thead><tr><th>Helicopter</th><th>Category</th><th></th></tr></thead>
+          <tbody>
+            {% for q in qualifications %}
+            <tr>
+              <td style="color:var(--white);font-weight:500">{{ q.HelicopterBrand or '' }} {{ q.HelicopterModel or '' }}</td>
+              <td><span class="ehs-badge" style="background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25)">{{ q.HeliCategory or q.Helicopter_Code }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('fleet.delete_qualification', pid=pilot.PilotID, heli_id=q.HelicopterID) }}" style="display:inline">
+                  <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:2px 6px;font-size:10px" onclick="return confirm('Remove this qualification?')"><i class="bi bi-x-lg"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px">No qualifications</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <form method="POST" action="{{ url_for('fleet.add_qualification', pid=pilot.PilotID) }}" class="d-flex gap-2">
+          <select class="form-select" name="helicopter_id" required style="max-width:300px">
+            <option value="">— Add Qualification —</option>
+            {% for h in all_helis %}<option value="{{ h.HelicopterID }}">{{ h.HelicopterBrand }} {{ h.HelicopterModel }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn-ehs btn-success-ehs"><i class="bi bi-plus-lg"></i> Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% if dispatch_history %}
+  <div class="col-12">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-clock-history me-2"></i>Dispatch History (Last 10)</span></div>
+      <div class="table-responsive-ehs">
+      <table class="ehs-table">
+        <thead><tr><th>Dispatch</th><th>Description</th><th>Helicopter</th><th>Time</th><th>Return</th><th>Duration</th><th>Bill</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for d in dispatch_history %}
+          <tr>
+            <td style="font-weight:700;color:var(--accent)">{{ d.DispatchID }}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.Brief_description or '—' }}</td>
+            <td>{{ d.HelicopterBrand or '' }} {{ d.HelicopterModel or '' }}</td>
+            <td style="font-size:12px;white-space:nowrap">{{ d.Dispatchtime.strftime('%d %b %Y %H:%M') if d.Dispatchtime else '—' }}</td>
+            <td style="font-size:12px">{{ d.Returntime.strftime('%H:%M') if d.Returntime else '—' }}</td>
+            <td>{{ d.Duration or '—' }}</td>
+            <td class="kes">{{ '{:,.0f}'.format(d.TotalAmount) if d.TotalAmount else '—' }}</td>
+            <td><span class="ehs-badge {% if d.PaymentStatus=='Paid' %}badge-paid{% elif d.PaymentStatus=='Pending' %}badge-pending{% else %}badge-partial{% endif %}">{{ d.PaymentStatus or '—' }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

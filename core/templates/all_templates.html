@@ -1,0 +1,845 @@
+<!-- ============================================================
+     emergency_calls.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Emergency Calls{% endblock %}
+{% block page_title %}Emergency Calls{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('emergency.add_emergency_call') }}" class="btn-ehs btn-danger-ehs">
+  <i class="bi bi-telephone-plus-fill"></i> Log New Emergency
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title">All Emergency Calls — {{ calls|length }} total</span>
+    <input type="text" id="srch" onkeyup="filterTable()" placeholder="Search…"
+           style="background:#0d1018;border:1px solid #252d3d;border-radius:4px;color:#c9d1e8;
+                  padding:5px 10px;font-size:12px;outline:none;width:200px">
+  </div>
+  <table class="ehs-table" id="callsTable">
+    <thead>
+      <tr><th>Emergency ID</th><th>Caller</th><th>Phone</th><th>County</th><th>Description</th><th>Call Time</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in calls %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ c.Emergency_ID }}</td>
+        <td>{{ c.Caller_name }}</td>
+        <td style="color:var(--muted)">{{ c.Caller_number }}</td>
+        <td><span style="color:var(--accent2)">{{ c.LocationName or '—' }}</span></td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.Brief_description }}</td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ c.Calltime.strftime('%d %b %Y %H:%M') if c.Calltime else '—' }}</td>
+        <td>
+          {% if c.DispatchStatus == 'Dispatched' %}
+          <span class="ehs-badge badge-dispatched">Dispatched</span>
+          {% else %}
+          <span class="ehs-badge badge-pending">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('emergency.view_emergency', eid=c.Emergency_ID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px">
+            <i class="bi bi-eye"></i> View
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No emergency calls logged yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterTable(){
+  var v=document.getElementById('srch').value.toLowerCase();
+  document.querySelectorAll('#callsTable tbody tr').forEach(function(r){
+    r.style.display=r.innerText.toLowerCase().includes(v)?'':'none';
+  });
+}
+</script>
+{% endblock %}
+
+
+<!-- ============================================================
+     emergency_call_form.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Log Emergency{% endblock %}
+{% block page_title %}Log Emergency Call{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-telephone-fill me-2" style="color:var(--red)"></i>New Emergency Call</span>
+  </div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Emergency ID *</label>
+          <input class="form-control" name="id" placeholder="e.g. EC-00011" required value="{{ form.get('id','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">County *</label>
+          <select class="form-select" name="county" required>
+            <option value="">— Select County —</option>
+            {% for loc in locations %}
+            <option value="{{ loc.LocationID }}" {% if form.get('county')==loc.LocationID|string %}selected{% endif %}>
+              {{ loc.LocationName }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Caller Name *</label>
+          <input class="form-control" name="caller_name" required value="{{ form.get('caller_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Caller Number *</label>
+          <input class="form-control" name="caller_number" required value="{{ form.get('caller_number','') }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Brief Description *</label>
+          <textarea class="form-control" name="description" required>{{ form.get('description','') }}</textarea>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-danger-ehs"><i class="bi bi-save"></i> Log Emergency</button>
+          <a href="{{ url_for('emergency.emergency_calls') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     emergency_detail.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Emergency {{ call.Emergency_ID }}{% endblock %}
+{% block page_title %}Emergency Detail{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('dispatch.add_dispatch') }}?eid={{ call.Emergency_ID }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-send-fill"></i> Dispatch Now
+</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title">Call Details</span></div>
+      <div class="ehs-card-body">
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          {% for label, val in [
+            ('Emergency ID', call.Emergency_ID),
+            ('Caller Name', call.Caller_name),
+            ('Caller Number', call.Caller_number),
+            ('County', call.LocationName),
+            ('Call Time', call.Calltime)] %}
+          <tr>
+            <td style="color:var(--muted);padding:7px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;width:40%">{{ label }}</td>
+            <td style="color:var(--white);font-weight:500">{{ val }}</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <td style="color:var(--muted);padding:7px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;vertical-align:top">Description</td>
+            <td style="color:var(--text)">{{ call.Brief_description }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title">Linked Dispatches</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Dispatch ID</th><th>Agency</th><th>Dispatch Time</th><th>Return Time</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for d in dispatches %}
+          <tr>
+            <td style="color:var(--accent);font-weight:600">{{ d.DispatchID }}</td>
+            <td>{{ d.AgencyName or '—' }}</td>
+            <td style="color:var(--muted);font-size:12px">{{ d.Dispatchtime.strftime('%d %b %H:%M') if d.Dispatchtime else '—' }}</td>
+            <td style="color:var(--muted);font-size:12px">{{ d.Returntime.strftime('%d %b %H:%M') if d.Returntime else '—' }}</td>
+            <td>
+              {% if d.Returntime %}<span class="ehs-badge badge-paid">Complete</span>
+              {% else %}<span class="ehs-badge badge-active">Active</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">No dispatches linked yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     dispatch.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Dispatch{% endblock %}
+{% block page_title %}Dispatch Records{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('dispatch.add_dispatch') }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-send-fill"></i> New Dispatch
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title">All Dispatches — {{ dispatches|length }} total</span>
+    <input type="text" id="srch" onkeyup="filterTable()" placeholder="Search…"
+           style="background:#0d1018;border:1px solid #252d3d;border-radius:4px;color:#c9d1e8;padding:5px 10px;font-size:12px;outline:none;width:200px">
+  </div>
+  <table class="ehs-table" id="dispTable">
+    <thead>
+      <tr><th>Dispatch ID</th><th>Emergency</th><th>Agency</th><th>Pilot</th><th>Helicopter</th><th>Dispatch Time</th><th>Duration</th><th>Bill (KES)</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for d in dispatches %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ d.DispatchID }}</td>
+        <td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ d.Brief_description }}">{{ d.Caller_name or '—' }}</td>
+        <td>{{ d.AgencyName or '—' }}</td>
+        <td>{{ (d.PilotFirstName or '') + ' ' + (d.PilotLastName or '') or '—' }}</td>
+        <td style="font-size:12px">{{ (d.HelicopterBrand or '') + ' ' + (d.HelicopterModel or '') or '—' }}</td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ d.Dispatchtime.strftime('%d %b %Y %H:%M') if d.Dispatchtime else '—' }}</td>
+        <td style="color:var(--muted)">{{ '{:.2f}'.format(d.Duration) + ' hrs' if d.Duration else '—' }}</td>
+        <td class="kes" style="color:var(--green)">{{ '{:,.0f}'.format(d.TotalAmount) if d.TotalAmount else '—' }}</td>
+        <td>
+          {% if d.Returntime %}<span class="ehs-badge badge-paid">Complete</span>
+          {% else %}<span class="ehs-badge badge-active">Active</span>{% endif %}
+        </td>
+        <td>
+          {% if not d.Returntime %}
+          <form method="POST" action="{{ url_for('dispatch.complete_dispatch', did=d.DispatchID) }}" style="display:inline">
+            <button type="submit" class="btn-ehs btn-success-ehs" style="padding:3px 8px;font-size:10px"
+                    onclick="return confirm('Mark this dispatch as complete?')">
+              <i class="bi bi-check-lg"></i> Complete
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px">No dispatches yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterTable(){
+  var v=document.getElementById('srch').value.toLowerCase();
+  document.querySelectorAll('#dispTable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(v)?'':'none';});
+}
+</script>
+{% endblock %}
+
+
+<!-- ============================================================
+     dispatch_form.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}New Dispatch{% endblock %}
+{% block page_title %}Create Dispatch{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-9">
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-send-fill me-2" style="color:var(--accent)"></i>New Dispatch Record</span>
+  </div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="section-heading mb-3">Dispatch Information</div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Dispatch ID *</label>
+          <input class="form-control" name="dispatch_id" required value="{{ form.get('dispatch_id','') }}" placeholder="e.g. DIS-00009">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Emergency *</label>
+          <select class="form-select" name="emergency_id" required id="emergSel">
+            <option value="">— Select Emergency —</option>
+            {% for e in emergencies %}
+            <option value="{{ e.Emergency_ID }}">{{ e.Emergency_ID }} — {{ e.Caller_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Dispatcher Name</label>
+          <input class="form-control" name="dispatcher_name" value="{{ form.get('dispatcher_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Agency *</label>
+          <select class="form-select" name="agency_id" required>
+            <option value="">— Select Agency —</option>
+            {% for a in agencies %}
+            <option value="{{ a.AgencyID }}">{{ a.AgencyName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Receiving Facility *</label>
+          <select class="form-select" name="facility_id" required>
+            <option value="">— Select Facility —</option>
+            {% for f in facilities %}
+            <option value="{{ f.FacilityID }}">{{ f.FacilityName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Return Time (leave blank if not yet returned)</label>
+          <input class="form-control" type="datetime-local" name="return_time" value="{{ form.get('return_time','') }}">
+        </div>
+      </div>
+
+      <div class="section-heading mt-4 mb-3">Assignment</div>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Pilot *</label>
+          <select class="form-select" name="pilot_id" required id="pilotSel" onchange="loadHelicopters()">
+            <option value="">— Select Pilot —</option>
+            {% for p in pilots %}
+            <option value="{{ p.PilotID }}">{{ p.PilotFirstName }} {{ p.PilotLastName }} ({{ p.AgencyID }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Helicopter *</label>
+          <select class="form-select" name="helicopter_id" required id="heliSel" onchange="showRate()">
+            <option value="">— Select Pilot First —</option>
+            {% for h in helicopters %}
+            <option value="{{ h.HelicopterID }}" data-rate="{{ h.Heli_hourlyrate }}">
+              {{ h.HelicopterBrand }} {{ h.HelicopterModel }} [{{ h.HeliCategory }}]
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Pilot Accepted</label>
+          <select class="form-select" name="pilot_acceptance">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <div id="rateBox" style="display:none;background:rgba(26,111,232,.1);border:1px solid rgba(26,111,232,.3);border-radius:5px;padding:10px;font-size:13px;color:#60a5fa">
+            <i class="bi bi-info-circle"></i> Hourly Rate: <span id="rateVal" style="font-weight:700;color:var(--white)"></span> KES/hr
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading mt-4 mb-3">Billing</div>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Payer Type</label>
+          <select class="form-select" name="payer_type">
+            <option value="">— Optional —</option>
+            <option>Victim</option><option>Insurance</option>
+            <option>Employer</option><option>Subscriber</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Payer Name</label>
+          <input class="form-control" name="payer_name" placeholder="e.g. Jubilee Insurance Kenya" value="{{ form.get('payer_name','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Policy / Reference Number</label>
+          <input class="form-control" name="policy_number" placeholder="Optional" value="{{ form.get('policy_number','') }}">
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> Save Dispatch</button>
+        <a href="{{ url_for('dispatch.dispatch_list') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function loadHelicopters(){
+  var pid=document.getElementById('pilotSel').value;
+  if(!pid)return;
+  fetch('/api/pilot-helicopters/'+pid)
+    .then(r=>r.json())
+    .then(function(data){
+      var sel=document.getElementById('heliSel');
+      sel.innerHTML='<option value="">— Select Helicopter —</option>';
+      data.forEach(function(h){
+        var o=new Option(h.Name+' (KES '+h.Heli_hourlyrate+'/hr)',h.HelicopterID);
+        o.dataset.rate=h.Heli_hourlyrate;
+        sel.add(o);
+      });
+    });
+}
+function showRate(){
+  var sel=document.getElementById('heliSel');
+  var opt=sel.options[sel.selectedIndex];
+  var rate=opt?opt.dataset.rate:null;
+  if(rate){
+    document.getElementById('rateVal').innerText=parseFloat(rate).toLocaleString();
+    document.getElementById('rateBox').style.display='block';
+  } else {
+    document.getElementById('rateBox').style.display='none';
+  }
+}
+</script>
+{% endblock %}
+
+
+<!-- ============================================================
+     billing.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Billing{% endblock %}
+{% block page_title %}Billing{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title">All Bills — {{ bills|length }} records</span>
+    <input type="text" id="srch" onkeyup="filterTable()" placeholder="Search…"
+           style="background:#0d1018;border:1px solid #252d3d;border-radius:4px;color:#c9d1e8;padding:5px 10px;font-size:12px;outline:none;width:200px">
+  </div>
+  <table class="ehs-table" id="billTable">
+    <thead>
+      <tr><th>Bill ID</th><th>Dispatch</th><th>Emergency</th><th>Payer</th><th>Type</th><th>Base (KES)</th><th>Tax 16%</th><th>Total (KES)</th><th>Date</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bills %}
+      <tr>
+        <td style="font-weight:700;color:var(--amber)">{{ b.BillID }}</td>
+        <td style="color:var(--accent)">{{ b.DispatchID }}</td>
+        <td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.Caller_name or '—' }}</td>
+        <td>{{ b.PayerName }}</td>
+        <td><span style="color:var(--muted);font-size:11px">{{ b.PayerType }}</span></td>
+        <td class="kes">{{ '{:,.2f}'.format(b.Amount) if b.Amount else '—' }}</td>
+        <td class="kes" style="color:var(--muted)">{{ '{:,.2f}'.format(b.TaxAmount) if b.TaxAmount else '—' }}</td>
+        <td class="kes" style="color:var(--green);font-weight:700">{{ '{:,.2f}'.format(b.TotalAmount) if b.TotalAmount else '—' }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ b.BillDate.strftime('%d %b %Y') if b.BillDate else '—' }}</td>
+        <td>
+          {% if b.PaymentStatus == 'Paid' %}
+          <span class="ehs-badge badge-paid">Paid</span>
+          {% elif b.PaymentStatus == 'Pending' %}
+          <span class="ehs-badge badge-pending">Pending</span>
+          {% elif b.PaymentStatus == 'Partially Paid' %}
+          <span class="ehs-badge badge-partial">Partial</span>
+          {% else %}
+          <span class="ehs-badge badge-cancelled">{{ b.PaymentStatus }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('billing.update_bill', bill_id=b.BillID) }}" style="display:flex;gap:4px;align-items:center">
+            <select name="status" style="background:#0d1018;border:1px solid #252d3d;border-radius:4px;color:#c9d1e8;padding:3px 6px;font-size:11px;outline:none">
+              <option {% if b.PaymentStatus=='Pending' %}selected{% endif %}>Pending</option>
+              <option {% if b.PaymentStatus=='Paid' %}selected{% endif %}>Paid</option>
+              <option {% if b.PaymentStatus=='Partially Paid' %}selected{% endif %}>Partially Paid</option>
+              <option {% if b.PaymentStatus=='Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button type="submit" class="btn-ehs btn-success-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-check"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px">No bills yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterTable(){
+  var v=document.getElementById('srch').value.toLowerCase();
+  document.querySelectorAll('#billTable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(v)?'':'none';});
+}
+</script>
+{% endblock %}
+
+
+<!-- ============================================================
+     helicopters.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Helicopters{% endblock %}
+{% block page_title %}Helicopter Fleet{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for ht in helitypes %}
+  <div class="col-md-auto">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 16px;font-size:12px">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase">{{ ht.HeliCategory }}</div>
+      <div style="color:var(--white);font-size:18px;font-family:'Barlow Condensed',sans-serif;font-weight:700">KES {{ '{:,.0f}'.format(ht.Heli_hourlyrate) }}/hr</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title">All Aircraft — {{ helis|length }} registered</span></div>
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Brand</th><th>Model</th><th>Category</th><th>Hourly Rate (KES)</th><th>Base Location</th></tr></thead>
+    <tbody>
+      {% for h in helis %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent2)">{{ h.HelicopterID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ h.HelicopterBrand }}</td>
+        <td>{{ h.HelicopterModel }}</td>
+        <td><span class="ehs-badge" style="background:rgba(26,111,232,.15);color:#60a5fa;border:1px solid rgba(26,111,232,.3)">{{ h.HeliCategory or '—' }}</span></td>
+        <td class="kes" style="color:var(--green)">{{ '{:,.2f}'.format(h.Heli_hourlyrate) if h.Heli_hourlyrate else '—' }}</td>
+        <td><span style="color:var(--accent2)">{{ h.LocationName or '—' }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No helicopters registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     pilots.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Pilots{% endblock %}
+{% block page_title %}Pilot Directory{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title">All Pilots — {{ pilots|length }} registered</span>
+    <input type="text" id="srch" onkeyup="filterTable()" placeholder="Search…"
+           style="background:#0d1018;border:1px solid #252d3d;border-radius:4px;color:#c9d1e8;padding:5px 10px;font-size:12px;outline:none;width:200px">
+  </div>
+  <table class="ehs-table" id="pilotTable">
+    <thead><tr><th>Pilot ID</th><th>Name</th><th>Contact</th><th>Agency</th><th>Helicopter</th><th>Dispatches</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pilots %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent2)">{{ p.PilotID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ p.PilotFirstName }} {{ p.PilotLastName }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ p.Contact or '—' }}</td>
+        <td>{{ p.AgencyName or '—' }}</td>
+        <td style="font-size:12px">{{ (p.HelicopterBrand or '') + ' ' + (p.HelicopterModel or '') or '—' }}</td>
+        <td style="color:var(--accent);font-weight:700">{{ p.TotalDispatches }}</td>
+        <td>
+          <a href="{{ url_for('fleet.view_pilot', pid=p.PilotID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px">
+            <i class="bi bi-eye"></i> View
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No pilots registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterTable(){
+  var v=document.getElementById('srch').value.toLowerCase();
+  document.querySelectorAll('#pilotTable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(v)?'':'none';});
+}
+</script>
+{% endblock %}
+
+
+<!-- ============================================================
+     pilot_detail.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Pilot {{ pilot.PilotID }}{% endblock %}
+{% block page_title %}Pilot Profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title">Profile</span></div>
+      <div class="ehs-card-body">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--white);margin-bottom:4px">
+          {{ pilot.PilotFirstName }} {{ pilot.PilotLastName }}
+        </div>
+        <div style="color:var(--accent);font-size:12px;font-weight:600;margin-bottom:16px">{{ pilot.PilotID }}</div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          {% for label,val in [('Agency',pilot.AgencyName),('Contact',pilot.Contact),('Email',pilot.Email),('Helicopter',pilot.HelicopterBrand+' '+pilot.HelicopterModel if pilot.HelicopterBrand else '—')] %}
+          <tr>
+            <td style="color:var(--muted);padding:6px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;width:38%">{{ label }}</td>
+            <td style="color:var(--text)">{{ val or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+    <div class="ehs-card mt-3">
+      <div class="ehs-card-header"><span class="ehs-card-title">Qualifications</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Category</th><th>Helicopter</th></tr></thead>
+        <tbody>
+          {% for q in qualifications %}
+          <tr>
+            <td><span class="ehs-badge" style="background:rgba(26,111,232,.15);color:#60a5fa;border:1px solid rgba(26,111,232,.3)">{{ q.HeliCategory or q.Helicopter_Code }}</span></td>
+            <td style="font-size:12px">{{ (q.HelicopterBrand or '') + ' ' + (q.HelicopterModel or '') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="2" style="color:var(--muted);text-align:center;padding:12px">No qualifications</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title">Dispatch History</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Dispatch ID</th><th>Helicopter</th><th>Emergency</th><th>Date</th><th>Duration</th><th>Total (KES)</th><th>Bill Status</th></tr></thead>
+        <tbody>
+          {% for d in dispatch_history %}
+          <tr>
+            <td style="color:var(--accent);font-weight:600">{{ d.DispatchID }}</td>
+            <td style="font-size:12px">{{ (d.HelicopterBrand or '') + ' ' + (d.HelicopterModel or '') or '—' }}</td>
+            <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.Brief_description or '—' }}</td>
+            <td style="color:var(--muted);font-size:12px">{{ d.Dispatchtime.strftime('%d %b %Y') if d.Dispatchtime else '—' }}</td>
+            <td style="color:var(--muted)">{{ '{:.2f}'.format(d.Duration)+'hrs' if d.Duration else '—' }}</td>
+            <td class="kes" style="color:var(--green)">{{ '{:,.0f}'.format(d.TotalAmount) if d.TotalAmount else '—' }}</td>
+            <td>
+              {% if d.PaymentStatus %}
+              <span class="ehs-badge badge-{{ d.PaymentStatus.lower().replace(' ','-') }}">{{ d.PaymentStatus }}</span>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No dispatch history</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     agencies.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Agencies{% endblock %}
+{% block page_title %}Agencies{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title">Registered Agencies — {{ agencies|length }} total</span></div>
+  <table class="ehs-table">
+    <thead><tr><th>Agency ID</th><th>Agency Name</th><th>HQ County</th><th>Emergency Contact</th><th>Dispatcher</th><th>Pilots</th><th>Dispatches</th></tr></thead>
+    <tbody>
+      {% for a in agencies %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ a.AgencyID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ a.AgencyName }}</td>
+        <td style="color:var(--accent2)">{{ a.LocationName or '—' }}</td>
+        <td style="font-size:12px;color:var(--muted)">{{ a.Emergencycontact }}</td>
+        <td>{{ a.DispatcherName or '—' }}</td>
+        <td style="color:var(--accent);font-weight:700">{{ a.TotalPilots }}</td>
+        <td style="color:var(--green);font-weight:700">{{ a.TotalDispatches }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No agencies registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     facilities.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Facilities{% endblock %}
+{% block page_title %}Health Facilities{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title">Health Facilities — {{ facilities|length }} total</span></div>
+  <table class="ehs-table">
+    <thead><tr><th>Facility ID</th><th>Facility Name</th><th>County</th><th>Emergency Contact</th><th>Dispatcher</th><th>Total Dispatches</th></tr></thead>
+    <tbody>
+      {% for f in facilities %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent2)">{{ f.FacilityID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ f.FacilityName }}</td>
+        <td style="color:var(--accent2)">{{ f.LocationName or '—' }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ f.EmergencyContact }}</td>
+        <td>{{ f.DispatcherName or '—' }}</td>
+        <td style="color:var(--green);font-weight:700">{{ f.TotalDispatches }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No facilities registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     landing_areas.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Landing Areas{% endblock %}
+{% block page_title %}Landing Areas{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title">Landing Areas — {{ areas|length }} registered</span></div>
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>County</th></tr></thead>
+    <tbody>
+      {% for a in areas %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent2)">{{ a.LandingAreaID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ a.LandingAreaName }}</td>
+        <td>
+          <span class="ehs-badge" style="
+            {% if a.LandingAreaType=='Airport' %}background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3)
+            {% elif a.LandingAreaType=='Airstrip' %}background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3)
+            {% else %}background:rgba(26,111,232,.15);color:#60a5fa;border:1px solid rgba(26,111,232,.3){% endif %}">
+            {{ a.LandingAreaType }}
+          </span>
+        </td>
+        <td style="color:var(--accent2)">{{ a.LocationName or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No landing areas registered</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     reports.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-12">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-calendar3 me-2"></i>Monthly Dispatch & Revenue</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Month</th><th>Dispatches</th><th>Revenue (KES)</th></tr></thead>
+        <tbody>
+          {% for m in monthly %}
+          <tr>
+            <td style="color:var(--white);font-weight:600">{{ m.Month }}</td>
+            <td style="color:var(--accent)">{{ m.Dispatches }}</td>
+            <td class="kes" style="color:var(--green)">{{ '{:,.2f}'.format(m.Revenue) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-geo-fill me-2"></i>Emergencies by County</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>County</th><th>Emergencies</th></tr></thead>
+        <tbody>
+          {% for r in by_county %}
+          <tr>
+            <td style="color:var(--accent2)">{{ r.County or 'Unknown' }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--white);font-weight:700">{{ r.Emergencies }}</span>
+                <div style="flex:1;height:6px;background:#1a2030;border-radius:3px;max-width:120px">
+                  <div style="height:6px;border-radius:3px;background:var(--accent2);width:{{ [r.Emergencies * 10, 100]|min }}%"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="2" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-helicopter me-2"></i>Revenue by Helicopter Type</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Category</th><th>Dispatches</th><th>Revenue (KES)</th></tr></thead>
+        <tbody>
+          {% for r in by_heli %}
+          <tr>
+            <td><span class="ehs-badge" style="background:rgba(26,111,232,.15);color:#60a5fa;border:1px solid rgba(26,111,232,.3)">{{ r.HeliCategory }}</span></td>
+            <td style="color:var(--accent)">{{ r.Dispatches }}</td>
+            <td class="kes" style="color:var(--green)">{{ '{:,.2f}'.format(r.Revenue) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+<!-- ============================================================
+     audit_log.html
+     ============================================================ -->
+{% extends 'base.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-shield-check me-2" style="color:var(--green)"></i>System Audit Log — Last 200 entries</span>
+  </div>
+  <table class="ehs-table">
+    <thead><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Object</th><th>Record</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td style="color:var(--muted);font-size:11px">{{ l.LogID }}</td>
+        <td style="color:var(--muted);font-size:11px;white-space:nowrap">{{ l.LogTime.strftime('%d %b %Y %H:%M:%S') if l.LogTime else '—' }}</td>
+        <td style="color:var(--accent2);font-weight:600">{{ l.Username or '—' }}</td>
+        <td>
+          <span class="ehs-badge
+            {% if l.Action=='LOGIN' %}badge-dispatched
+            {% elif l.Action=='LOGOUT' %}badge-cancelled
+            {% elif l.Action in ['INSERT','EDIT'] %}badge-partial
+            {% elif l.Action=='DELETE' %}badge-pending
+            {% else %}{% endif %}">{{ l.Action }}</span>
+        </td>
+        <td style="font-size:12px">{{ l.ObjectName or '—' }}</td>
+        <td style="font-size:11px;color:var(--muted)">{{ l.RecordID or '—' }}</td>
+        <td style="font-size:12px;color:var(--muted)">{{ l.Notes or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No audit entries</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

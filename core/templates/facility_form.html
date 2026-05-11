@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'Add' }} Facility{% endblock %}
+{% block page_title %}{{ 'Edit' if mode=='edit' else 'Add' }} Health Facility{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-hospital-fill me-2" style="color:var(--accent)"></i>{{ 'Edit' if mode=='edit' else 'New' }} Health Facility</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Facility ID *</label>
+          <input class="form-control" name="facility_id" required value="{{ facility.FacilityID if mode=='edit' else form.get('facility_id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. HF-001">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Facility Name *</label>
+          <input class="form-control" name="facility_name" required value="{{ facility.FacilityName if mode=='edit' else form.get('facility_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Emergency Contact *</label>
+          <input class="form-control" name="emergency_contact" required value="{{ facility.EmergencyContact if mode=='edit' else form.get('emergency_contact','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Dispatcher Name</label>
+          <input class="form-control" name="dispatcher_name" value="{{ facility.DispatcherName if mode=='edit' else form.get('dispatcher_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">HQ Location</label>
+          <select class="form-select" name="location">
+            <option value="">— Select —</option>
+            {% for l in locations %}<option value="{{ l.LocationID }}" {% if mode=='edit' and facility.FacilityHQLocation==l.LocationID %}selected{% endif %}>{{ l.LocationName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> {{ 'Update' if mode=='edit' else 'Add Facility' }}</button>
+          <a href="{{ url_for('fleet.facilities') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

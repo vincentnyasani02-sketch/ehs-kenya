@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>500 — Server Error | EHS Kenya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    :root { --bg: #020617; --accent: #e85d20; --red: #ef4444; --muted: #64748b; --white: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: var(--bg);
+        background-image: radial-gradient(ellipse at 50% 0%, rgba(239,68,68,0.05) 0%, transparent 60%);
+        min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Barlow', sans-serif;
+        color: #cbd5e1;
+    }
+    .error-wrap {
+        text-align: center;
+        animation: fadeIn 0.5s ease-out;
+        max-width: 480px;
+        padding: 32px;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .error-code {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 120px;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--red), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+    .error-title {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--white);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+    .error-desc {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 32px;
+        line-height: 1.6;
+    }
+    .btn-back {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: linear-gradient(135deg, var(--accent), #dc2626);
+        color: #fff;
+        text-decoration: none;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transition: all 0.2s;
+    }
+    .btn-back:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(239,68,68,0.3); }
+    .warn-icon {
+        font-size: 48px;
+        color: var(--red);
+        animation: pulse 2s ease-in-out infinite;
+        margin-bottom: 16px;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+</head>
+<body>
+    <div class="error-wrap">
+        <div class="warn-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="error-code">500</div>
+        <div class="error-title">Server Error</div>
+        <div class="error-desc">
+            Something went wrong on our end. Our team has been notified and is working on it.
+            Please try again in a few moments.
+        </div>
+        <a href="/" class="btn-back"><i class="bi bi-arrow-left"></i> Back to Base</a>
+    </div>
+</body>
+</html>

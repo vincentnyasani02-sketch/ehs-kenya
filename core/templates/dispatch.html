@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Dispatch{% endblock %}
+{% block page_title %}Dispatch{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('dispatch.add_dispatch') }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-send-fill"></i> New Dispatch
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-send-fill me-2" style="color:var(--accent2)"></i>All Dispatches — {{ dispatches|length }}</span>
+  </div>
+  <div class="table-responsive-ehs">
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Agency</th><th>Caller</th><th>Pilot</th><th>Helicopter</th><th>Dispatch Time</th><th>Return</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in dispatches %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ d.DispatchID }}</td>
+        <td style="color:var(--white)">{{ d.AgencyName or '—' }}</td>
+        <td>{{ d.Caller_name or '—' }}</td>
+        <td>{{ d.PilotFirstName or '' }} {{ d.PilotLastName or '' }}</td>
+        <td>{{ d.HelicopterBrand or '' }} {{ d.HelicopterModel or '' }}</td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ d.Dispatchtime.strftime('%d %b %y %H:%M') if d.Dispatchtime else '—' }}</td>
+        <td style="font-size:12px">{{ d.Returntime.strftime('%d %b %y %H:%M') if d.Returntime else '—' }}</td>
+        <td>
+          <span class="ehs-badge {% if d.Returntime %}badge-dispatched{% else %}badge-active{% endif %}">
+            {{ 'Completed' if d.Returntime else 'Active' }}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            {% if not d.Returntime %}
+            <form method="POST" action="{{ url_for('dispatch.complete_dispatch', did=d.DispatchID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-success-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Complete this dispatch?')"><i class="bi bi-check-lg"></i></button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('dispatch.edit_dispatch', did=d.DispatchID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('dispatch.delete_dispatch', did=d.DispatchID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Delete this dispatch and related records?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">No dispatches</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

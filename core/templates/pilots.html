@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Pilots{% endblock %}
+{% block page_title %}Pilots{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('fleet.add_pilot') }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-person-plus-fill"></i> Add Pilot
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-person-badge-fill me-2" style="color:var(--accent2)"></i>Pilots — {{ pilots|length }}</span>
+  </div>
+  <div class="table-responsive-ehs">
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Agency</th><th>Helicopter</th><th>Dispatches</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in pilots %}
+      <tr>
+        <td><a href="{{ url_for('fleet.view_pilot', pid=p.PilotID) }}" style="color:var(--accent);font-weight:700;text-decoration:none">{{ p.PilotID }}</a></td>
+        <td style="color:var(--white);font-weight:500">{{ p.PilotFirstName }} {{ p.PilotLastName }}</td>
+        <td>{{ p.Contact or '—' }}</td>
+        <td>{{ p.Email or '—' }}</td>
+        <td>{{ p.AgencyName or '—' }}</td>
+        <td>{{ p.HelicopterBrand or '' }} {{ p.HelicopterModel or '' }}</td>
+        <td style="text-align:center">{{ p.TotalDispatches or 0 }}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{{ url_for('fleet.edit_pilot', pid=p.PilotID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('fleet.delete_pilot', pid=p.PilotID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Delete this pilot and all qualifications?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No pilots</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

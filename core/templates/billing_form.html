@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Edit Bill{% endblock %}
+{% block page_title %}Edit Bill{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-8">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-receipt me-2" style="color:var(--amber)"></i>Edit Bill — {{ bill.BillID }}</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Bill ID</label>
+          <input class="form-control" value="{{ bill.BillID }}" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Dispatch ID</label>
+          <input class="form-control" value="{{ bill.DispatchID }}" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Emergency ID</label>
+          <input class="form-control" value="{{ bill.EmergencyID }}" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Amount (KES) *</label>
+          <input class="form-control" type="number" step="0.01" name="amount" required value="{{ bill.Amount or '' }}" id="amtField">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Tax (16% auto)</label>
+          <input class="form-control" id="taxField" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Total</label>
+          <input class="form-control" id="totalField" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payer Type</label>
+          <select class="form-select" name="payer_type">
+            <option value="">— Select —</option>
+            {% for t in ['Individual','Insurance','Employer','Government','Other'] %}
+            <option value="{{ t }}" {% if bill.PayerType==t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payer Name *</label>
+          <input class="form-control" name="payer_name" required value="{{ bill.PayerName or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payer Contact</label>
+          <input class="form-control" name="payer_contact" value="{{ bill.PayerContact or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Insurance Policy #</label>
+          <input class="form-control" name="policy_number" value="{{ bill.InsurancePolicyNumber or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Employer ID</label>
+          <input class="form-control" name="employer_id" value="{{ bill.EmployerID or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payment Status</label>
+          <select class="form-select" name="payment_status">
+            {% for s in ['Pending','Paid','Partially Paid','Cancelled'] %}
+            <option value="{{ s }}" {% if bill.PaymentStatus==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> Update Bill</button>
+          <a href="{{ url_for('billing.billing_list') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+var af=document.getElementById('amtField'),tf=document.getElementById('taxField'),tof=document.getElementById('totalField');
+function calc(){var a=parseFloat(af.value)||0;var t=a*0.16;tf.value='KES '+t.toLocaleString(undefined,{minimumFractionDigits:2});tof.value='KES '+(a+t).toLocaleString(undefined,{minimumFractionDigits:2});}
+af.addEventListener('input',calc);calc();
+</script>
+{% endblock %}

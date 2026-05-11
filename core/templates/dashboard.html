@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('emergency.add_emergency_call') }}" class="btn-ehs btn-danger-ehs ms-2">
+  <i class="bi bi-telephone-plus-fill"></i> Log Emergency
+</a>
+<a href="{{ url_for('dispatch.add_dispatch') }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-send-fill"></i> New Dispatch
+</a>
+{% endblock %}
+{% block content %}
+
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card red">
+      <div class="stat-num">{{ stats.total_calls }}</div>
+      <div class="stat-label">Emergency Calls</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-num">{{ stats.active_dispatches }}</div>
+      <div class="stat-label">Active Dispatches</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card amber">
+      <div class="stat-num">{{ stats.pending_bills }}</div>
+      <div class="stat-label">Pending Bills</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card blue">
+      <div class="stat-num">{{ stats.total_pilots }}</div>
+      <div class="stat-label">Active Pilots</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card green">
+      <div class="stat-num">{{ stats.total_helicopters }}</div>
+      <div class="stat-label">Helicopters</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card blue">
+      <div class="stat-num">{{ stats.total_agencies }}</div>
+      <div class="stat-label">Agencies</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-num">{{ stats.total_facilities }}</div>
+      <div class="stat-label">Health Facilities</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card amber">
+      <div class="stat-num">{{ stats.total_bills }}</div>
+      <div class="stat-label">Total Bills</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLES ROW -->
+<div class="row g-3">
+  <!-- Recent Emergency Calls -->
+  <div class="col-md-7">
+    <div class="ehs-card">
+      <div class="ehs-card-header">
+        <span class="ehs-card-title"><i class="bi bi-telephone-fill me-2" style="color:var(--red)"></i>Recent Emergency Calls</span>
+        <a href="{{ url_for('emergency.emergency_calls') }}" class="btn-ehs btn-ghost-ehs" style="font-size:10px;padding:4px 10px">View All</a>
+      </div>
+      <table class="ehs-table">
+        <thead>
+          <tr><th>ID</th><th>Caller</th><th>County</th><th>Description</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          {% for c in recent_calls %}
+          <tr>
+            <td><a href="{{ url_for('emergency.view_emergency', eid=c.Emergency_ID) }}" style="color:var(--accent);text-decoration:none;font-weight:600">{{ c.Emergency_ID }}</a></td>
+            <td>{{ c.Caller_name }}</td>
+            <td><span style="color:var(--accent2)">{{ c.LocationName or '—' }}</span></td>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.Brief_description }}</td>
+            <td style="color:var(--muted);font-size:11px">{{ c.Calltime.strftime('%d %b %H:%M') if c.Calltime else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="color:var(--muted);text-align:center;padding:20px">No emergency calls yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bill Summary -->
+  <div class="col-md-5">
+    <div class="ehs-card mb-3">
+      <div class="ehs-card-header">
+        <span class="ehs-card-title"><i class="bi bi-receipt me-2" style="color:var(--amber)"></i>Bill Summary</span>
+        <a href="{{ url_for('billing.billing_list') }}" class="btn-ehs btn-ghost-ehs" style="font-size:10px;padding:4px 10px">View All</a>
+      </div>
+      <table class="ehs-table">
+        <thead><tr><th>Status</th><th>Count</th><th>Total (KES)</th></tr></thead>
+        <tbody>
+          {% for b in bill_summary %}
+          <tr>
+            <td>
+              {% if b.PaymentStatus == 'Paid' %}
+              <span class="ehs-badge badge-paid">Paid</span>
+              {% elif b.PaymentStatus == 'Pending' %}
+              <span class="ehs-badge badge-pending">Pending</span>
+              {% elif b.PaymentStatus == 'Partially Paid' %}
+              <span class="ehs-badge badge-partial">Partial</span>
+              {% else %}
+              <span class="ehs-badge badge-cancelled">{{ b.PaymentStatus }}</span>
+              {% endif %}
+            </td>
+            <td>{{ b.cnt }}</td>
+            <td class="kes">{{ '{:,.2f}'.format(b.total or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="color:var(--muted);text-align:center;padding:20px">No bills yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recent Dispatches -->
+    <div class="ehs-card">
+      <div class="ehs-card-header">
+        <span class="ehs-card-title"><i class="bi bi-send-fill me-2" style="color:var(--accent)"></i>Recent Dispatches</span>
+      </div>
+      <table class="ehs-table">
+        <thead><tr><th>ID</th><th>Agency</th><th>Status</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for d in recent_dispatches %}
+          <tr>
+            <td style="color:var(--accent);font-weight:600">{{ d.DispatchID }}</td>
+            <td>{{ d.AgencyName or '—' }}</td>
+            <td>
+              {% if d.Returntime %}
+              <span class="ehs-badge badge-paid">Complete</span>
+              {% else %}
+              <span class="ehs-badge badge-active">Active</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:11px">{{ d.Dispatchtime.strftime('%d %b %H:%M') if d.Dispatchtime else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">No dispatches yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

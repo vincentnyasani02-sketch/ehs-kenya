@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Edit Dispatch{% endblock %}
+{% block page_title %}Edit Dispatch{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-send-fill me-2" style="color:var(--accent2)"></i>Edit Dispatch {{ d.DispatchID }}</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Dispatch ID</label>
+          <input class="form-control" value="{{ d.DispatchID }}" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Agency</label>
+          <select class="form-select" name="agency_id">
+            <option value="">— None —</option>
+            {% for a in agencies %}<option value="{{ a.AgencyID }}" {% if d.AgencyID==a.AgencyID %}selected{% endif %}>{{ a.AgencyName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Facility</label>
+          <select class="form-select" name="facility_id">
+            <option value="">— None —</option>
+            {% for f in facilities %}<option value="{{ f.FacilityID }}" {% if d.FacilityID==f.FacilityID %}selected{% endif %}>{{ f.FacilityName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Dispatcher Name</label>
+          <input class="form-control" name="dispatcher_name" value="{{ d.Dispatcher_name or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Return Time</label>
+          <input class="form-control" type="datetime-local" name="return_time" value="{{ d.Returntime.strftime('%Y-%m-%dT%H:%M') if d.Returntime else '' }}">
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> Update Dispatch</button>
+          <a href="{{ url_for('dispatch.dispatch_list') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

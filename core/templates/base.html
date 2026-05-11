@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}EHS Kenya{% endblock %} — Emergency Helicopter Services</title>
+<meta name="description" content="Emergency Helicopter Services Kenya — Professional fleet dispatch and management system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root {
+  --bg:       #020617;
+  --surface:  #0f172a;
+  --card:     rgba(15, 23, 42, 0.6);
+  --border:   rgba(51, 65, 85, 0.5);
+  --accent:   #e85d20;
+  --accent2:  #3b82f6;
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --red:      #ef4444;
+  --text:     #cbd5e1;
+  --muted:    #64748b;
+  --white:    #f8fafc;
+  --font:     'Barlow', sans-serif;
+  --display:  'Barlow Condensed', sans-serif;
+  --glass:    rgba(30, 41, 59, 0.7);
+  --sidebar-w: 260px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(232,93,32,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 100%, rgba(59,130,246,0.05) 0%, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed; top: 0; left: 0;
+  width: var(--sidebar-w); height: 100vh;
+  background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.98) 100%);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 1000;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.sidebar-brand {
+  padding: 28px 24px 24px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.sidebar-brand::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 24px; right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232,93,32,0.3), transparent);
+}
+.sidebar-brand .logo {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 700;
+  color: #fff;
+  letter-spacing: .04em;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent), #f97316, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-brand .logo .heli-icon {
+  font-style: normal;
+  -webkit-text-fill-color: var(--accent);
+  animation: hoverFloat 3s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes hoverFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.sidebar-brand .sub {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.sidebar-section {
+  padding: 24px 24px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-item { list-style: none; margin: 2px 12px; }
+.nav-link {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13.5px; font-weight: 500;
+  border-radius: 10px;
+  transition: all .2s ease;
+  position: relative;
+}
+.nav-link:hover {
+  color: var(--white);
+  background: rgba(255,255,255,.04);
+}
+.nav-link.active {
+  color: var(--white);
+  background: linear-gradient(90deg, rgba(59,130,246,0.12), rgba(59,130,246,0.03));
+  font-weight: 600;
+}
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 6px; bottom: 6px;
+  width: 3px;
+  background: var(--accent2);
+  border-radius: 0 3px 3px 0;
+}
+.nav-link i { font-size: 16px; opacity: 0.65; width: 20px; text-align: center; }
+.nav-link:hover i { opacity: 0.9; }
+.nav-link.active i { color: var(--accent2); opacity: 1; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  background: rgba(2,6,23,0.5);
+}
+.sidebar-footer .user-name {
+  color: var(--white);
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.sidebar-footer .logout-link {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+.sidebar-footer .logout-link:hover { color: var(--red); }
+
+/* ── MOBILE OVERLAY ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0; height: 64px;
+  background: rgba(2,6,23,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 32px;
+  z-index: 998;
+  gap: 16px;
+}
+.topbar .menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 18px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.topbar .menu-toggle:hover { background: rgba(255,255,255,0.05); color: var(--white); }
+
+.topbar .page-title {
+  font-family: var(--display);
+  font-size: 20px; font-weight: 600;
+  color: var(--white);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.topbar .user-info {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14px;
+}
+.user-badge {
+  background: rgba(232,93,32,.1);
+  border: 1px solid rgba(232,93,32,.25);
+  border-radius: 20px;
+  padding: 4px 14px;
+  color: var(--accent);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .06em;
+}
+
+/* ── MAIN ── */
+.main-content {
+  margin-left: var(--sidebar-w);
+  margin-top: 64px;
+  padding: 32px;
+  min-height: calc(100vh - 64px);
+  animation: fadeIn 0.35s ease-out forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARDS ── */
+.ehs-card {
+  background: linear-gradient(135deg, rgba(15,23,42,0.7), rgba(15,23,42,0.5));
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.ehs-card:hover {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.ehs-card-header {
+  padding: 16px 24px;
+  background: rgba(255,255,255,0.015);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ehs-card-title {
+  font-family: var(--display);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--white);
+  display: flex; align-items: center; gap: 8px;
+}
+.ehs-card-body { padding: 24px; }
+
+/* ── STAT CARDS ── */
+.stat-card {
+  background: linear-gradient(135deg, rgba(30,41,59,0.7), rgba(15,23,42,0.7));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: inherit;
+  border-top-color: inherit;
+  opacity: 0.03;
+  background: currentColor;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.stat-card.blue  { border-top-color: var(--accent2); color: var(--accent2); }
+.stat-card.green { border-top-color: var(--green); color: var(--green); }
+.stat-card.amber { border-top-color: var(--amber); color: var(--amber); }
+.stat-card.red   { border-top-color: var(--red); color: var(--red); }
+.stat-num {
+  font-family: var(--display);
+  font-size: 38px; font-weight: 700;
+  color: var(--white); line-height: 1;
+}
+.stat-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-top: 8px;
+}
+
+/* ── TABLE ── */
+.ehs-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px;
+}
+.ehs-table th {
+  background: rgba(2,6,23,0.5);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: #94a3b8;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky; top: 0;
+}
+.ehs-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(51,65,85,.25);
+  color: var(--text);
+  vertical-align: middle;
+}
+.ehs-table tr { transition: background 0.15s ease; }
+.ehs-table tr:hover td { background: rgba(255,255,255,.02); }
+.ehs-table tr:last-child td { border-bottom: none; }
+
+/* ── BADGES ── */
+.badge-dispatched { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.25); }
+.badge-pending    { background:rgba(239,68,68,.12); color:#f87171; border:1px solid rgba(239,68,68,.25); }
+.badge-paid       { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.25); }
+.badge-partial    { background:rgba(245,158,11,.12); color:#fbbf24; border:1px solid rgba(245,158,11,.25); }
+.badge-cancelled  { background:rgba(100,100,100,.15); color:#cbd5e1; border:1px solid rgba(100,100,100,.25); }
+.badge-active     { background:rgba(232,93,32,.12); color:#fb923c; border:1px solid rgba(232,93,32,.25); }
+.badge-partially-paid { background:rgba(245,158,11,.12); color:#fbbf24; border:1px solid rgba(245,158,11,.25); }
+.ehs-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── FORMS ── */
+.form-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+}
+.form-control, .form-select {
+  background: rgba(15,23,42,0.8) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px;
+  color: var(--white) !important;
+  font-size: 14px;
+  padding: 10px 14px;
+  transition: all 0.25s ease;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--accent2) !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15) !important;
+  outline: none;
+  background: rgba(30,41,59,0.9) !important;
+}
+textarea.form-control { min-height: 100px; resize: vertical; }
+
+/* ── BUTTONS ── */
+.btn-ehs {
+  font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 10px 20px; border-radius: 10px;
+  border: none; cursor: pointer;
+  transition: all .2s ease;
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none;
+}
+.btn-primary-ehs { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+.btn-primary-ehs:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(59,130,246,.25); color: #fff; }
+.btn-danger-ehs  { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+.btn-danger-ehs:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(239,68,68,.25); color: #fff; }
+.btn-success-ehs { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.btn-success-ehs:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(16,185,129,.25); color: #fff; }
+.btn-ghost-ehs {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost-ehs:hover { background: rgba(255,255,255,0.04); color: var(--white); border-color: var(--muted); }
+
+/* ── ALERT ── */
+.alert-ehs {
+  border-radius: 10px; padding: 14px 18px;
+  font-size: 14px; border-left: 4px solid;
+  display: flex; align-items: center; gap: 10px;
+  animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.alert-success { background:rgba(16,185,129,.08); border-color:var(--green); color:#34d399; }
+.alert-danger  { background:rgba(239,68,68,.08); border-color:var(--red); color:#f87171; }
+
+/* ── MISC ── */
+.section-heading {
+  font-family: var(--display);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent2); margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent2);
+}
+.kes { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: 0.5px; }
+
+/* ── TABLE RESPONSIVE WRAPPER ── */
+.table-responsive-ehs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 8px 0 32px rgba(0,0,0,0.5); }
+  .sidebar-overlay.active { display: block; }
+  .topbar { left: 0; }
+  .topbar .menu-toggle { display: flex; }
+  .main-content { margin-left: 0; }
+}
+@media (max-width: 576px) {
+  .main-content { padding: 20px 16px; }
+  .topbar { padding: 0 16px; }
+  .topbar .page-title { font-size: 16px; }
+  .stat-num { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+{% if 'user' in session %}
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo"><span class="heli-icon">🚁</span> EHS KENYA</div>
+    <div class="sub">Emergency Helicopter Services</div>
+  </div>
+  <ul class="nav flex-column mt-1" style="list-style:none;padding:0">
+    <li class="sidebar-section">Operations</li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='dashboard.dashboard_view' %}active{% endif %}" href="{{ url_for('dashboard.dashboard_view') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'emergency' in request.endpoint %}active{% endif %}" href="{{ url_for('emergency.emergency_calls') }}">
+        <i class="bi bi-telephone-fill"></i> Emergency Calls
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'dispatch' in request.endpoint %}active{% endif %}" href="{{ url_for('dispatch.dispatch_list') }}">
+        <i class="bi bi-send-fill"></i> Dispatch
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='billing.billing_list' %}active{% endif %}" href="{{ url_for('billing.billing_list') }}">
+        <i class="bi bi-receipt"></i> Billing
+      </a>
+    </li>
+
+    <li class="sidebar-section">Fleet & Personnel</li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='fleet.helicopters' %}active{% endif %}" href="{{ url_for('fleet.helicopters') }}">
+        <i class="bi bi-airplane-engines"></i> Helicopters
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'pilot' in request.endpoint %}active{% endif %}" href="{{ url_for('fleet.pilots') }}">
+        <i class="bi bi-person-badge-fill"></i> Pilots
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='fleet.agencies' %}active{% endif %}" href="{{ url_for('fleet.agencies') }}">
+        <i class="bi bi-building"></i> Agencies
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='fleet.facilities' %}active{% endif %}" href="{{ url_for('fleet.facilities') }}">
+        <i class="bi bi-hospital-fill"></i> Facilities
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='fleet.landing_areas' %}active{% endif %}" href="{{ url_for('fleet.landing_areas') }}">
+        <i class="bi bi-geo-fill"></i> Landing Areas
+      </a>
+    </li>
+
+    <li class="sidebar-section">Analytics</li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='dashboard.reports' %}active{% endif %}" href="{{ url_for('dashboard.reports') }}">
+        <i class="bi bi-bar-chart-fill"></i> Reports
+      </a>
+    </li>
+    {% if session.get('role_id') == 'ROL-001' %}
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint=='dashboard.audit_log' %}active{% endif %}" href="{{ url_for('dashboard.audit_log') }}">
+        <i class="bi bi-shield-check"></i> Audit Log
+      </a>
+    </li>
+    <li class="sidebar-section">Administration</li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.users') }}">
+        <i class="bi bi-people-fill"></i> User Management
+      </a>
+    </li>
+    {% endif %}
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-name"><i class="bi bi-person-circle me-1"></i> {{ session.get('user') }}</div>
+    <div style="display:flex;gap:12px;margin-top:4px">
+      <a href="{{ url_for('auth.profile') }}" class="logout-link" style="color:var(--accent2)">
+        <i class="bi bi-gear"></i> Profile
+      </a>
+      <a href="{{ url_for('auth.logout') }}" class="logout-link">
+        <i class="bi bi-box-arrow-right"></i> Sign Out
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+    <i class="bi bi-list"></i>
+  </button>
+  <span class="page-title">{% block page_title %}{% endblock %}</span>
+  {% block topbar_actions %}{% endblock %}
+  <div class="user-info">
+    <span class="user-badge">{{ session.get('role_id','') }}</span>
+    <span style="color:var(--muted);font-size:12px">{{ session.get('user') }}</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="alert-ehs alert-{{ cat }} mb-3">
+      <i class="bi bi-{% if cat=='success' %}check-circle-fill{% elif cat=='danger' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}"></i>
+      {{ msg }}
+    </div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('active');
+}
+// Close sidebar on nav click (mobile)
+document.querySelectorAll('.sidebar .nav-link').forEach(function(link) {
+  link.addEventListener('click', closeSidebar);
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

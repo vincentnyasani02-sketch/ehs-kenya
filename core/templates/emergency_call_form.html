@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Emergency' if mode=='edit' else 'Log Emergency' }}{% endblock %}
+{% block page_title %}{{ 'Edit Emergency Call' if mode=='edit' else 'Log Emergency Call' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-telephone-fill me-2" style="color:var(--red)"></i>{{ 'Edit Emergency' if mode=='edit' else 'New Emergency Call' }}</span>
+  </div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Emergency ID *</label>
+          <input class="form-control" name="id" required value="{{ call.Emergency_ID if mode=='edit' else form.get('id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. EC-003">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Caller Name *</label>
+          <input class="form-control" name="caller_name" required value="{{ call.Caller_name if mode=='edit' else form.get('caller_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Caller Phone *</label>
+          <input class="form-control" name="caller_number" required value="{{ call.Caller_number if mode=='edit' else form.get('caller_number','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">County *</label>
+          <select class="form-select" name="county" required>
+            <option value="">— Select County —</option>
+            {% for l in locations %}<option value="{{ l.LocationID }}" {% if (mode=='edit' and call.County==l.LocationID) or form.get('county')==l.LocationID|string %}selected{% endif %}>{{ l.LocationName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Brief Description *</label>
+          <textarea class="form-control" name="description" required rows="3">{{ call.Brief_description if mode=='edit' else form.get('description','') }}</textarea>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-danger-ehs"><i class="bi bi-save"></i> {{ 'Update' if mode=='edit' else 'Log Emergency' }}</button>
+          <a href="{{ url_for('emergency.emergency_calls') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

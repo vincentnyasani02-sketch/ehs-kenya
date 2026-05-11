@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-12">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-calendar3 me-2"></i>Monthly Dispatch & Revenue</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Month</th><th>Dispatches</th><th>Revenue (KES)</th></tr></thead>
+        <tbody>
+          {% for m in monthly %}
+          <tr>
+            <td style="color:var(--white);font-weight:600">{{ m.Month }}</td>
+            <td style="color:var(--accent)">{{ m.Dispatches }}</td>
+            <td class="kes" style="color:var(--green)">{{ '{:,.2f}'.format(m.Revenue) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-geo-fill me-2"></i>Emergencies by County</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>County</th><th>Emergencies</th></tr></thead>
+        <tbody>
+          {% for r in by_county %}
+          <tr>
+            <td style="color:var(--accent2)">{{ r.County or 'Unknown' }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--white);font-weight:700">{{ r.Emergencies }}</span>
+                <div style="flex:1;height:6px;background:#1a2030;border-radius:3px;max-width:120px">
+                  <div style="height:6px;border-radius:3px;background:var(--accent2);width:{{ [r.Emergencies * 10, 100]|min }}%"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="2" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-helicopter me-2"></i>Revenue by Helicopter Type</span></div>
+      <table class="ehs-table">
+        <thead><tr><th>Category</th><th>Dispatches</th><th>Revenue (KES)</th></tr></thead>
+        <tbody>
+          {% for r in by_heli %}
+          <tr>
+            <td><span class="ehs-badge" style="background:rgba(26,111,232,.15);color:#60a5fa;border:1px solid rgba(26,111,232,.3)">{{ r.HeliCategory }}</span></td>
+            <td style="color:var(--accent)">{{ r.Dispatches }}</td>
+            <td class="kes" style="color:var(--green)">{{ '{:,.2f}'.format(r.Revenue) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

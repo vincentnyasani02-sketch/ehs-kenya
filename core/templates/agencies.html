@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Agencies{% endblock %}
+{% block page_title %}Agencies{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('fleet.add_agency') }}" class="btn-ehs btn-primary-ehs">
+  <i class="bi bi-plus-circle-fill"></i> Add Agency
+</a>
+{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-building me-2" style="color:var(--green)"></i>Agencies — {{ agencies|length }}</span>
+  </div>
+  <div class="table-responsive-ehs">
+  <table class="ehs-table">
+    <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Emergency Contact</th><th>Dispatcher</th><th>Pilots</th><th>Dispatches</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for a in agencies %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ a.AgencyID }}</td>
+        <td style="color:var(--white);font-weight:500">{{ a.AgencyName }}</td>
+        <td style="color:var(--accent2)">{{ a.LocationName or '—' }}</td>
+        <td>{{ a.Emergencycontact or '—' }}</td>
+        <td>{{ a.DispatcherName or '—' }}</td>
+        <td style="text-align:center">{{ a.TotalPilots or 0 }}</td>
+        <td style="text-align:center">{{ a.TotalDispatches or 0 }}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{{ url_for('fleet.edit_agency', aid=a.AgencyID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('fleet.delete_agency', aid=a.AgencyID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Delete this agency?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No agencies</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

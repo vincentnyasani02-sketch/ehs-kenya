@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Billing{% endblock %}
+{% block page_title %}Billing{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-receipt me-2" style="color:var(--amber)"></i>All Bills — {{ bills|length }}</span>
+  </div>
+  <div class="table-responsive-ehs">
+  <table class="ehs-table">
+    <thead><tr><th>Bill ID</th><th>Dispatch</th><th>Caller</th><th>Payer</th><th>Amount</th><th>Tax</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for b in bills %}
+      <tr>
+        <td style="font-weight:700;color:var(--accent)">{{ b.BillID }}</td>
+        <td>{{ b.DispatchID }}</td>
+        <td style="color:var(--white)">{{ b.Caller_name or '—' }}</td>
+        <td>{{ b.PayerName or '—' }}<br><span style="color:var(--muted);font-size:11px">{{ b.PayerType or '' }}</span></td>
+        <td class="kes">{{ '{:,.0f}'.format(b.Amount) if b.Amount else '—' }}</td>
+        <td class="kes">{{ '{:,.0f}'.format(b.TaxAmount) if b.TaxAmount else '—' }}</td>
+        <td class="kes" style="color:var(--white);font-weight:700">{{ '{:,.0f}'.format(b.TotalAmount) if b.TotalAmount else '—' }}</td>
+        <td>
+          <span class="ehs-badge {% if b.PaymentStatus=='Paid' %}badge-paid{% elif b.PaymentStatus=='Pending' %}badge-pending{% elif b.PaymentStatus=='Partially Paid' %}badge-partial{% else %}badge-cancelled{% endif %}">{{ b.PaymentStatus or 'Pending' }}</span>
+        </td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ b.BillDate.strftime('%d %b %Y') if b.BillDate else '—' }}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{{ url_for('billing.edit_bill', bill_id=b.BillID) }}" class="btn-ehs btn-ghost-ehs" style="padding:3px 8px;font-size:10px"><i class="bi bi-pencil"></i></a>
+            {% if b.PaymentStatus != 'Paid' %}
+            <form method="POST" action="{{ url_for('billing.update_bill', bill_id=b.BillID) }}" style="display:inline">
+              <input type="hidden" name="status" value="Paid">
+              <button type="submit" class="btn-ehs btn-success-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Mark as Paid?')"><i class="bi bi-check-lg"></i></button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('billing.delete_bill', bill_id=b.BillID) }}" style="display:inline">
+              <button type="submit" class="btn-ehs btn-danger-ehs" style="padding:3px 8px;font-size:10px" onclick="return confirm('Delete this bill?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px">No bills yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

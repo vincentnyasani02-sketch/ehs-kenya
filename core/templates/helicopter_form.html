@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'Add' }} Helicopter{% endblock %}
+{% block page_title %}{{ 'Edit' if mode=='edit' else 'Add' }} Helicopter{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-airplane-engines me-2" style="color:var(--accent)"></i>{{ 'Edit' if mode=='edit' else 'New' }} Helicopter</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Helicopter ID *</label>
+          <input class="form-control" name="helicopter_id" required value="{{ heli.HelicopterID if mode=='edit' else form.get('helicopter_id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. H-004">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Brand *</label>
+          <input class="form-control" name="brand" required value="{{ heli.HelicopterBrand if mode=='edit' else form.get('brand','') }}" placeholder="e.g. Airbus">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Model *</label>
+          <input class="form-control" name="model" required value="{{ heli.HelicopterModel if mode=='edit' else form.get('model','') }}" placeholder="e.g. H145">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Category *</label>
+          <select class="form-select" name="category" required>
+            <option value="">— Select —</option>
+            {% for h in helitypes %}<option value="{{ h.HeliCode }}" {% if (mode=='edit' and heli.HelicopterCategory==h.HeliCode) or form.get('category')==h.HeliCode %}selected{% endif %}>{{ h.HeliCategory }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Takeoff Location</label>
+          <select class="form-select" name="location">
+            <option value="">— None —</option>
+            {% for l in locations %}<option value="{{ l.LocationID }}" {% if mode=='edit' and heli.TakeoffLocation==l.LocationID %}selected{% endif %}>{{ l.LocationName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> {{ 'Update' if mode=='edit' else 'Add Helicopter' }}</button>
+          <a href="{{ url_for('fleet.helicopters') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-shield-check me-2" style="color:var(--green)"></i>System Audit Log — Last 200 entries</span>
+  </div>
+  <table class="ehs-table">
+    <thead><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Object</th><th>Record</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td style="color:var(--muted);font-size:11px">{{ l.LogID }}</td>
+        <td style="color:var(--muted);font-size:11px;white-space:nowrap">{{ l.LogTime.strftime('%d %b %Y %H:%M:%S') if l.LogTime else '—' }}</td>
+        <td style="color:var(--accent2);font-weight:600">{{ l.Username or '—' }}</td>
+        <td>
+          <span class="ehs-badge
+            {% if l.Action=='LOGIN' %}badge-dispatched
+            {% elif l.Action=='LOGOUT' %}badge-cancelled
+            {% elif l.Action in ['INSERT','EDIT'] %}badge-partial
+            {% elif l.Action=='DELETE' %}badge-pending
+            {% else %}{% endif %}">{{ l.Action }}</span>
+        </td>
+        <td style="font-size:12px">{{ l.ObjectName or '—' }}</td>
+        <td style="font-size:11px;color:var(--muted)">{{ l.RecordID or '—' }}</td>
+        <td style="font-size:12px;color:var(--muted)">{{ l.Notes or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No audit entries</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

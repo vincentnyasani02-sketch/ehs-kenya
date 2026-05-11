@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit User' if mode=='edit' else 'Add User' }}{% endblock %}
+{% block page_title %}{{ 'Edit User' if mode=='edit' else 'Create New User' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-person-fill me-2" style="color:var(--accent2)"></i>{{ 'Edit User' if mode=='edit' else 'New User' }}</span>
+  </div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">User ID *</label>
+          <input class="form-control" name="user_id" required value="{{ user.UserID if mode=='edit' else form.get('user_id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. USR-002">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Username *</label>
+          <input class="form-control" name="username" required value="{{ user.Username if mode=='edit' else form.get('username','') }}" {% if mode=='edit' %}readonly{% endif %}>
+        </div>
+        {% if mode=='add' %}
+        <div class="col-md-6">
+          <label class="form-label">Password *</label>
+          <input class="form-control" type="password" name="password" required minlength="4" placeholder="Min 4 characters">
+        </div>
+        {% else %}
+        <div class="col-md-6">
+          <label class="form-label">New Password (leave blank to keep current)</label>
+          <input class="form-control" type="password" name="new_password" placeholder="Enter new password">
+        </div>
+        {% endif %}
+        <div class="col-md-6">
+          <label class="form-label">Role *</label>
+          <select class="form-select" name="role_id" required>
+            <option value="">— Select Role —</option>
+            {% for r in roles %}
+            <option value="{{ r.RoleID }}" {% if (mode=='edit' and user.RoleID==r.RoleID) or form.get('role_id')==r.RoleID %}selected{% endif %}>{{ r.RoleName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Linked Pilot</label>
+          <select class="form-select" name="linked_pilot">
+            <option value="">— None —</option>
+            {% for p in pilots %}
+            <option value="{{ p.PilotID }}" {% if (mode=='edit' and user.LinkedPilotID==p.PilotID) %}selected{% endif %}>{{ p.PilotFirstName }} {{ p.PilotLastName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Linked Agency</label>
+          <select class="form-select" name="linked_agency">
+            <option value="">— None —</option>
+            {% for a in agencies %}
+            <option value="{{ a.AgencyID }}" {% if (mode=='edit' and user.LinkedAgencyID==a.AgencyID) %}selected{% endif %}>{{ a.AgencyName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if mode=='edit' %}
+        <div class="col-md-6">
+          <label class="form-label">Active</label>
+          <select class="form-select" name="is_active">
+            <option value="1" {% if user.IsActive %}selected{% endif %}>Active</option>
+            <option value="0" {% if not user.IsActive %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+        {% endif %}
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> {{ 'Update User' if mode=='edit' else 'Create User' }}</button>
+          <a href="{{ url_for('admin.users') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

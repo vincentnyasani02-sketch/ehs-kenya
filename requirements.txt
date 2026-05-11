@@ -1,0 +1,5 @@
+flask==3.0.0
+oracledb>=2.0.0
+pyngrok
+python-dotenv
+gunicorn==21.2.0

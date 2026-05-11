@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'Add' }} Landing Area{% endblock %}
+{% block page_title %}{{ 'Edit' if mode=='edit' else 'Add' }} Landing Area{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-geo-fill me-2" style="color:var(--amber)"></i>{{ 'Edit' if mode=='edit' else 'New' }} Landing Area</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Landing Area ID *</label>
+          <input class="form-control" name="landing_area_id" required value="{{ area.LandingAreaID if mode=='edit' else form.get('landing_area_id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. LA-001">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Name *</label>
+          <input class="form-control" name="name" required value="{{ area.LandingAreaName if mode=='edit' else form.get('name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Type *</label>
+          <select class="form-select" name="type" required>
+            <option value="">— Select —</option>
+            {% for t in ['Helipad','Airstrip','Field','Hospital','Other'] %}
+            <option value="{{ t }}" {% if (mode=='edit' and area.LandingAreaType==t) or form.get('type')==t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <select class="form-select" name="location">
+            <option value="">— Select —</option>
+            {% for l in locations %}<option value="{{ l.LocationID }}" {% if mode=='edit' and area.LandingAreaLocation==l.LocationID %}selected{% endif %}>{{ l.LocationName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> {{ 'Update' if mode=='edit' else 'Add Landing Area' }}</button>
+          <a href="{{ url_for('fleet.landing_areas') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

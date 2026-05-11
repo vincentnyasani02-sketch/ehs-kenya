@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-person-circle me-2"></i>Account Details</span></div>
+      <div class="ehs-card-body">
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          {% for label, val in [('User ID', user.UserID), ('Username', user.Username), ('Role', user.RoleName or user.RoleID), ('Last Login', user.LastLogin), ('Created', user.CreatedDate)] %}
+          <tr>
+            <td style="color:var(--muted);padding:8px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;width:40%">{{ label }}</td>
+            <td style="color:var(--white);font-weight:500">{{ val or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="ehs-card">
+      <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-key-fill me-2" style="color:var(--amber)"></i>Change Password</span></div>
+      <div class="ehs-card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Current Password *</label>
+              <input class="form-control" type="password" name="current_password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">New Password *</label>
+              <input class="form-control" type="password" name="new_password" required minlength="4">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm New Password *</label>
+              <input class="form-control" type="password" name="confirm_password" required minlength="4">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-check-lg"></i> Change Password</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

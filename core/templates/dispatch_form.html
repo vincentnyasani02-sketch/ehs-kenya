@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}New Dispatch{% endblock %}
+{% block page_title %}Create Dispatch{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-9">
+<div class="ehs-card">
+  <div class="ehs-card-header">
+    <span class="ehs-card-title"><i class="bi bi-send-fill me-2" style="color:var(--accent)"></i>New Dispatch Record</span>
+  </div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="section-heading mb-3">Dispatch Information</div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Dispatch ID *</label>
+          <input class="form-control" name="dispatch_id" required value="{{ form.get('dispatch_id','') }}" placeholder="e.g. DIS-00009">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Emergency *</label>
+          <select class="form-select" name="emergency_id" required id="emergSel">
+            <option value="">— Select Emergency —</option>
+            {% for e in emergencies %}
+            <option value="{{ e.Emergency_ID }}">{{ e.Emergency_ID }} — {{ e.Caller_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Dispatcher Name</label>
+          <input class="form-control" name="dispatcher_name" value="{{ form.get('dispatcher_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Agency *</label>
+          <select class="form-select" name="agency_id" required>
+            <option value="">— Select Agency —</option>
+            {% for a in agencies %}
+            <option value="{{ a.AgencyID }}">{{ a.AgencyName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Receiving Facility *</label>
+          <select class="form-select" name="facility_id" required>
+            <option value="">— Select Facility —</option>
+            {% for f in facilities %}
+            <option value="{{ f.FacilityID }}">{{ f.FacilityName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Return Time (leave blank if not yet returned)</label>
+          <input class="form-control" type="datetime-local" name="return_time" value="{{ form.get('return_time','') }}">
+        </div>
+      </div>
+
+      <div class="section-heading mt-4 mb-3">Assignment</div>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Pilot *</label>
+          <select class="form-select" name="pilot_id" required id="pilotSel" onchange="loadHelicopters()">
+            <option value="">— Select Pilot —</option>
+            {% for p in pilots %}
+            <option value="{{ p.PilotID }}">{{ p.PilotFirstName }} {{ p.PilotLastName }} ({{ p.AgencyID }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Helicopter *</label>
+          <select class="form-select" name="helicopter_id" required id="heliSel" onchange="showRate()">
+            <option value="">— Select Pilot First —</option>
+            {% for h in helicopters %}
+            <option value="{{ h.HelicopterID }}" data-rate="{{ h.Heli_hourlyrate }}">
+              {{ h.HelicopterBrand }} {{ h.HelicopterModel }} [{{ h.HeliCategory }}]
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Pilot Accepted</label>
+          <select class="form-select" name="pilot_acceptance">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <div id="rateBox" style="display:none;background:rgba(26,111,232,.1);border:1px solid rgba(26,111,232,.3);border-radius:5px;padding:10px;font-size:13px;color:#60a5fa">
+            <i class="bi bi-info-circle"></i> Hourly Rate: <span id="rateVal" style="font-weight:700;color:var(--white)"></span> KES/hr
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading mt-4 mb-3">Billing</div>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Payer Type</label>
+          <select class="form-select" name="payer_type">
+            <option value="">— Optional —</option>
+            <option>Victim</option><option>Insurance</option>
+            <option>Employer</option><option>Subscriber</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Payer Name</label>
+          <input class="form-control" name="payer_name" placeholder="e.g. Jubilee Insurance Kenya" value="{{ form.get('payer_name','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Policy / Reference Number</label>
+          <input class="form-control" name="policy_number" placeholder="Optional" value="{{ form.get('policy_number','') }}">
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> Save Dispatch</button>
+        <a href="{{ url_for('dispatch.dispatch_list') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function loadHelicopters(){
+  var pid=document.getElementById('pilotSel').value;
+  if(!pid)return;
+  fetch('/api/pilot-helicopters/'+pid)
+    .then(r=>r.json())
+    .then(function(data){
+      var sel=document.getElementById('heliSel');
+      sel.innerHTML='<option value="">— Select Helicopter —</option>';
+      data.forEach(function(h){
+        var o=new Option(h.Name+' (KES '+h.Heli_hourlyrate+'/hr)',h.HelicopterID);
+        o.dataset.rate=h.Heli_hourlyrate;
+        sel.add(o);
+      });
+    });
+}
+function showRate(){
+  var sel=document.getElementById('heliSel');
+  var opt=sel.options[sel.selectedIndex];
+  var rate=opt?opt.dataset.rate:null;
+  if(rate){
+    document.getElementById('rateVal').innerText=parseFloat(rate).toLocaleString();
+    document.getElementById('rateBox').style.display='block';
+  } else {
+    document.getElementById('rateBox').style.display='none';
+  }
+}
+</script>
+{% endblock %}

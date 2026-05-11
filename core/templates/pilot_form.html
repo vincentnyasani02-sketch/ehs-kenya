@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'Add' }} Pilot{% endblock %}
+{% block page_title %}{{ 'Edit' if mode=='edit' else 'Add' }} Pilot{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="ehs-card">
+  <div class="ehs-card-header"><span class="ehs-card-title"><i class="bi bi-person-badge-fill me-2" style="color:var(--accent2)"></i>{{ 'Edit' if mode=='edit' else 'New' }} Pilot</span></div>
+  <div class="ehs-card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Pilot ID *</label>
+          <input class="form-control" name="pilot_id" required value="{{ pilot.PilotID if mode=='edit' else form.get('pilot_id','') }}" {% if mode=='edit' %}readonly{% endif %} placeholder="e.g. P-004">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">First Name *</label>
+          <input class="form-control" name="first_name" required value="{{ pilot.PilotFirstName if mode=='edit' else form.get('first_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name *</label>
+          <input class="form-control" name="last_name" required value="{{ pilot.PilotLastName if mode=='edit' else form.get('last_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">ID Number *</label>
+          <input class="form-control" type="number" name="id_number" required value="{{ pilot.ID_Number if mode=='edit' else form.get('id_number','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Contact</label>
+          <input class="form-control" name="contact" value="{{ pilot.Contact if mode=='edit' else form.get('contact','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" name="email" value="{{ pilot.Email if mode=='edit' else form.get('email','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Agency</label>
+          <select class="form-select" name="agency_id">
+            <option value="">— None —</option>
+            {% for a in agencies %}<option value="{{ a.AgencyID }}" {% if (mode=='edit' and pilot.AgencyID==a.AgencyID) or form.get('agency_id')==a.AgencyID %}selected{% endif %}>{{ a.AgencyName }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Assigned Helicopter</label>
+          <select class="form-select" name="helicopter_id">
+            <option value="">— None —</option>
+            {% for h in helicopters %}<option value="{{ h.HelicopterID }}" {% if (mode=='edit' and pilot.AssignedHelicopter==h.HelicopterID) %}selected{% endif %}>{{ h.HelicopterBrand }} {{ h.HelicopterModel }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-ehs btn-primary-ehs"><i class="bi bi-save"></i> {{ 'Update' if mode=='edit' else 'Add Pilot' }}</button>
+          <a href="{{ url_for('fleet.pilots') }}" class="btn-ehs btn-ghost-ehs">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}
